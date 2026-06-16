@@ -1,0 +1,107 @@
+name: "🚨 Incident"
+description: "Record and track a production incident (outage, degradation, data/security event)."
+title: "[Incident] <one-line summary>"
+labels: ["incident"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this for **production incidents** — something is broken, degraded, or at risk in production.
+        Create this issue as soon as the incident is declared; fill in the timeline and root cause as you go.
+        Severity definitions, the escalation path, and postmortem rules live in the
+        [incident docs](https://github.com/leveredgeteam/leveredge-website/blob/master/docs/incidents/README.md) (team-internal).
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      description: "P0 = full outage / data loss / PII exposure. P1 = major degradation or revenue impact. P2 = minor, workaround exists."
+      options:
+        - "P0 — Critical (full outage / data loss / security-PII exposure)"
+        - "P1 — Major (core flow degraded / lender integration failing / revenue impact)"
+        - "P2 — Minor (localized, workaround exists, no revenue impact)"
+    validations:
+      required: true
+  - type: dropdown
+    id: detection-source
+    attributes:
+      label: How was this detected?
+      description: "Be honest here — if we keep finding incidents via user reports, that is a monitoring gap worth tracking."
+      options:
+        - "Monitoring / automated alert (Sentry, Nightwatch, CloudWatch)"
+        - "User / customer report"
+        - "Internal — noticed manually"
+        - "Partner / lender notification"
+        - "Other"
+    validations:
+      required: true
+  - type: input
+    id: detected-at
+    attributes:
+      label: Detected at
+      description: "When we became aware. Use Eastern time, e.g. 2026-06-15 14:30 ET."
+      placeholder: "2026-06-15 14:30 ET"
+    validations:
+      required: true
+  - type: input
+    id: mitigated-at
+    attributes:
+      label: Mitigated at
+      description: "When customer impact stopped (workaround or fix in place). Leave blank until mitigated."
+      placeholder: "2026-06-15 15:10 ET"
+    validations:
+      required: false
+  - type: input
+    id: resolved-at
+    attributes:
+      label: Resolved at
+      description: "When fully resolved and verified. Leave blank until resolved."
+      placeholder: "2026-06-15 16:00 ET"
+    validations:
+      required: false
+  - type: textarea
+    id: impact
+    attributes:
+      label: Customer / transaction impact
+      description: "Who and what was affected? Approx users, which flow (loan application, rate check, lender X), revenue impact if known."
+      placeholder: "Rate-check flow returned no offers for ~40 min; est. <N> users affected; <lender> calls failing."
+    validations:
+      required: true
+  - type: textarea
+    id: timeline
+    attributes:
+      label: Timeline
+      description: "Chronological log of what happened and what we did. Add entries as the incident progresses."
+      placeholder: |
+        - 14:30 ET — alert fired / user reported X
+        - 14:40 ET — identified Y as the cause
+        - 15:10 ET — applied mitigation Z, impact stopped
+        - 16:00 ET — permanent fix deployed, verified
+    validations:
+      required: false
+  - type: textarea
+    id: root-cause
+    attributes:
+      label: Root cause
+      description: "What actually caused it. Blameless — focus on the system/process, not the person."
+    validations:
+      required: false
+  - type: textarea
+    id: action-items
+    attributes:
+      label: Action items (prevent recurrence)
+      description: "Follow-ups so this cannot happen the same way again. Link each to a tracked issue."
+      value: |
+        - [ ]
+      placeholder: |
+        - [ ] Add alert for <condition> (#1234)
+        - [ ] Add fallback for <lender> integration (#1235)
+    validations:
+      required: false
+  - type: checkboxes
+    id: postmortem
+    attributes:
+      label: Postmortem
+      description: "A lightweight written postmortem (this issue body) is required for P0 and P1. P2 needs only the root cause line above."
+      options:
+        - label: "Postmortem complete (required for P0/P1 before closing)"
+          required: false
